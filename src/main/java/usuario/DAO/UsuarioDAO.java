@@ -1,64 +1,55 @@
 package usuario.DAO;
 
-import conexao.ConexaoDB;
 import baseProject.Usuario;
+import conexao.ConexaoDB;
+import security.PasswordHasher;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.Optional;
 import javax.swing.JOptionPane;
 import viewProject.TelaPrincipal;
 
-/**
- *
- * @author Cauet Damasceno
- */
 public class UsuarioDAO {
+    public record AuthenticatedUser(String nome, String perfil) {}
 
-    public boolean existe(Usuario usuario) throws Exception {
-        String sql = "SELECT * FROM tb_usuario WHERE login=?" + "AND senha=?";
-
-        try {
-            Connection conn = ConexaoDB.obtemConexao();
-            PreparedStatement pst = conn.prepareStatement(sql);
+    // Separates database authentication from the Swing UI for headless tests.
+    public Optional<AuthenticatedUser> autenticar(Usuario usuario) throws Exception {
+        String sql = "SELECT nome, senha, perfil FROM tb_usuario WHERE login = ?";
+        String nome;
+        String perfil;
+        try (Connection conn = ConexaoDB.obtemConexao();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
             pst.setString(1, usuario.getUsuario());
-            pst.setString(2, usuario.getSenha());
-
-            // Executando o comando 'SELECT' e recebendo o retorno:
-            ResultSet resultado = pst.executeQuery();
-            if (resultado.next()) {
-
-                //  a linha abaixo obtem o conteudo do campo perfil na tabela 'tb_usuario':
-                String perfil = resultado.getString(6);
-                // System.out.println(perfil);
-
-                // A estrutura abaixo faz o tratamendo do usuario:
-                if (perfil.equals("Admin")) {
-                    TelaPrincipal principal = new TelaPrincipal();
-                    principal.setVisible(true);
-
-                    TelaPrincipal.MenuCadastro.setEnabled(true);
-                    TelaPrincipal.MenuCadUsu.setEnabled(true);
-                    TelaPrincipal.MenuCadPac.setEnabled(true);
-                    TelaPrincipal.MenuRelVac.setEnabled(true);
-                    TelaPrincipal.UsuarioLabel.setText(resultado.getString(2));
-
-                } else {
-                    TelaPrincipal principal = new TelaPrincipal();
-                    TelaPrincipal.UsuarioLabel.setText(resultado.getString(2));
-                    principal.setVisible(true);
+            try (ResultSet resultado = pst.executeQuery()) {
+                if (!resultado.next() || !PasswordHasher.verify(usuario.getSenha(), resultado.getString("senha"))) {
+                    return Optional.empty();
                 }
-
-            } else {
-                JOptionPane.showMessageDialog(null, "Usuario e/ou senha inválida!");
+                nome = resultado.getString("nome");
+                perfil = resultado.getString("perfil");
+                if (resultado.next() || (!"Admin".equals(perfil) && !"Atendente".equals(perfil))) {
+                    return Optional.empty();
+                }
             }
-            // Tenta acessar os resultados:
-            return resultado.next();
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return false;
         }
-
+        return Optional.of(new AuthenticatedUser(nome, perfil));
     }
 
+    public boolean existe(Usuario usuario) throws Exception {
+        Optional<AuthenticatedUser> result = autenticar(usuario);
+        if (result.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Usuário e/ou senha inválida!");
+            return false;
+        }
+        AuthenticatedUser authenticated = result.get();
+        TelaPrincipal principal = new TelaPrincipal();
+        boolean admin = "Admin".equals(authenticated.perfil());
+        TelaPrincipal.MenuCadastro.setEnabled(admin);
+        TelaPrincipal.MenuCadUsu.setEnabled(admin);
+        TelaPrincipal.MenuCadPac.setEnabled(admin);
+        TelaPrincipal.MenuRelVac.setEnabled(admin);
+        TelaPrincipal.UsuarioLabel.setText(authenticated.nome());
+        principal.setVisible(true);
+        return true;
+    }
 }

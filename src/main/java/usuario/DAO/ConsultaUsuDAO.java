@@ -1,36 +1,37 @@
 package usuario.DAO;
 
-import com.mysql.cj.xdevapi.PreparableStatement;
 import conexao.ConexaoDB;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import javax.sql.rowset.CachedRowSet;
+import javax.sql.rowset.RowSetProvider;
 
-/**
- *
- * @author Cauet Damasceno
- */
 public class ConsultaUsuDAO {
+    private static final String SELECT = "SELECT iduser,nome,fone,login,perfil FROM tb_usuario";
 
     public static ResultSet carregaTabela() throws Exception {
-        ConexaoDB conexao = new ConexaoDB();
-        PreparedStatement pst = conexao.obtemConexao().prepareStatement("SELECT iduser, nome,fone,login,senha,perfil FROM tb_usuario");
-        ResultSet rs = pst.executeQuery();
-        return rs;
-
+        return query(SELECT, null);
     }
 
     public static ResultSet getResultSet(String tipo, String arg) throws Exception {
-        
-    String argument =tipo+ " like '%" + arg+ "%'";
-    // System.out.println(argument);
-    
-
-        ConexaoDB conexao = new ConexaoDB();
-        PreparedStatement pst = conexao.obtemConexao().prepareStatement(
-                "Select iduser,nome,fone,login,perfil FROM tb_usuario where " +argument);
-        ResultSet rs = pst.executeQuery();
-        return rs;       
-      
+        String column = switch (tipo) {
+            case "nome" -> "nome";
+            case "login" -> "login";
+            default -> throw new IllegalArgumentException("Campo de pesquisa inválido.");
+        };
+        return query(SELECT + " WHERE " + column + " LIKE ?", "%" + arg + "%");
     }
 
+    private static ResultSet query(String sql, String arg) throws Exception {
+        try (Connection conn = ConexaoDB.obtemConexao();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
+            if (arg != null) pst.setString(1, arg);
+            try (ResultSet rs = pst.executeQuery()) {
+                CachedRowSet rows = RowSetProvider.newFactory().createCachedRowSet();
+                rows.populate(rs);
+                return rows;
+            }
+        }
+    }
 }

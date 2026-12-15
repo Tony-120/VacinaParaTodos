@@ -127,7 +127,7 @@
     <Component class="javax.swing.JButton" name="btnCap">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\captura-de-tela.png"/>
+          <Image iconType="3" name="/imagens/captura-de-tela.png"/>
         </Property>
         <Property name="text" type="java.lang.String" value="Capturar"/>
       </Properties>
@@ -138,7 +138,7 @@
     <Component class="javax.swing.JButton" name="btnSair">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\exit.png"/>
+          <Image iconType="3" name="/imagens/exit.png"/>
         </Property>
         <Property name="text" type="java.lang.String" value="Sair"/>
       </Properties>

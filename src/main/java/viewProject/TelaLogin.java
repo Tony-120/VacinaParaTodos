@@ -17,20 +17,18 @@ import javax.swing.JOptionPane;
  */
 public class TelaLogin extends javax.swing.JFrame {
     
-    Connection conexao;
+
 
     /**
      * Creates new form TelaLogin
      */
     public TelaLogin() {
         initComponents();
-         // A linha abaixo serve de apoio para saber o status da conexão com o banco de dados:
-        conexao = ConexaoDB.obtemConexao();
-        System.out.println(conexao);
-        if (conexao != null) {
+        try (Connection conexao = ConexaoDB.obtemConexao()) {
             StatusLabel.setText("Conectado");
-        } else {
-            StatusLabel.setText("Não Conectado");
+        } catch (java.sql.SQLException ex) {
+            StatusLabel.setText("Não conectado");
+            StatusLabel.setToolTipText("Configure o banco de dados.");
         }
     }
 
@@ -83,7 +81,7 @@ public class TelaLogin extends javax.swing.JFrame {
         getContentPane().add(StatusLabel);
         StatusLabel.setBounds(6, 240, 0, 0);
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\tela_login.png")); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/tela_login.png"))); // NOI18N
         getContentPane().add(jLabel1);
         jLabel1.setBounds(0, -30, 680, 290);
 
@@ -97,34 +95,18 @@ public class TelaLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_SairButtonActionPerformed
 
     private void LoginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LoginButtonActionPerformed
-        // TODO add your handling code here:
-        // pegar os dados informados
-        String usuario = LoginTextField.getText();
-        String senha = String.valueOf(SenhaPasswordField.getPassword());
-
-        // Preparar para conectar com o banco:
+        Usuario u = new Usuario();
+        u.setUsuario(LoginTextField.getText().trim());
+        char[] password = SenhaPasswordField.getPassword();
         try {
-            // Criando um objeto do tipo usuario:
-            Usuario u = new Usuario();
-            u.setUsuario(usuario);
-            u.setSenha(senha);
-
-            // Criando um usuarioDAO:
-            UsuarioDAO uDAO = new UsuarioDAO();
-            if (uDAO.existe(u)) {
-                // JOptionPane.showMessageDialog(this, "Bem vindo," + u.getUsuario() + "!");
-                // Abrir a tela:
-                TelaPrincipal principal = new TelaPrincipal();
-                principal.setVisible(true);
-               dispose();
-            }
-            conexao.close();
-            this.dispose();
-            
+            u.setSenha(String.valueOf(password));
+            if (new UsuarioDAO().existe(u)) dispose();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Problemas técnicos, tente mais tarde!");
-            ex.printStackTrace();
-
+        } finally {
+            java.util.Arrays.fill(password, '\0');
+            u.setSenha(null);
+            SenhaPasswordField.setText("");
         }
     }//GEN-LAST:event_LoginButtonActionPerformed
 

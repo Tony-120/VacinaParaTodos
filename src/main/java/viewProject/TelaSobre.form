@@ -80,7 +80,7 @@
     <Component class="javax.swing.JLabel" name="jLabel1">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\logo_fundo_azul.png"/>
+          <Image iconType="3" name="/imagens/logo_fundo_azul.png"/>
         </Property>
       </Properties>
     </Component>

@@ -1,0 +1,17 @@
+target/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+nbproject/private/
+
+# Local Terraform and generated dev secrets
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+infra/dev/.secrets/

@@ -295,7 +295,7 @@
         <Component class="javax.swing.JButton" name="jbtnPesquisar">
           <Properties>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\search.png"/>
+              <Image iconType="3" name="/imagens/search.png"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Pesquisar"/>
             <Property name="cursor" type="java.awt.Cursor" editor="org.netbeans.modules.form.editors2.CursorEditor">
@@ -354,7 +354,7 @@
     <Component class="javax.swing.JButton" name="jbtnNovo">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\add-user.png"/>
+          <Image iconType="3" name="/imagens/add-user.png"/>
         </Property>
         <Property name="text" type="java.lang.String" value="Novo"/>
         <Property name="toolTipText" type="java.lang.String" value="Novo paciente"/>
@@ -369,7 +369,7 @@
     <Component class="javax.swing.JButton" name="jbtnEditar">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\pencil.png"/>
+          <Image iconType="3" name="/imagens/pencil.png"/>
         </Property>
         <Property name="text" type="java.lang.String" value="Editar"/>
         <Property name="toolTipText" type="java.lang.String" value="Editar paciente"/>
@@ -385,7 +385,7 @@
     <Component class="javax.swing.JButton" name="jbtnSalvar">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\diskette.png"/>
+          <Image iconType="3" name="/imagens/diskette.png"/>
         </Property>
         <Property name="text" type="java.lang.String" value="Salvar"/>
         <Property name="toolTipText" type="java.lang.String" value="Salvar altera&#xe7;&#xf5;es"/>
@@ -401,7 +401,7 @@
     <Component class="javax.swing.JButton" name="jbtnExcluir">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\remove-user.png"/>
+          <Image iconType="3" name="/imagens/remove-user.png"/>
         </Property>
         <Property name="text" type="java.lang.String" value="Excluir"/>
         <Property name="toolTipText" type="java.lang.String" value="Exlcuir cadastro de paciente"/>
@@ -417,7 +417,7 @@
     <Component class="javax.swing.JButton" name="jbtnCancelar">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\broom.png"/>
+          <Image iconType="3" name="/imagens/broom.png"/>
         </Property>
         <Property name="text" type="java.lang.String" value="Limpar os campos"/>
         <Property name="toolTipText" type="java.lang.String" value="Limpar campos do cadastro"/>
@@ -432,7 +432,7 @@
     <Component class="javax.swing.JButton" name="jbtnSair">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\Cauet Damasceno\Documents\NetBeansProjects\VaccineForAll\src\main\java\imagens\exit.png"/>
+          <Image iconType="3" name="/imagens/exit.png"/>
         </Property>
         <Property name="text" type="java.lang.String" value="Sair"/>
         <Property name="toolTipText" type="java.lang.String" value="Sair"/>

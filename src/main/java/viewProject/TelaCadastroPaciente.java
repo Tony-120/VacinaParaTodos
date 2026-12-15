@@ -132,7 +132,7 @@ public class TelaCadastroPaciente extends javax.swing.JInternalFrame {
 
         jLabel7.setText("ID:");
 
-        jbtnPesquisar.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\search.png")); // NOI18N
+        jbtnPesquisar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/search.png"))); // NOI18N
         jbtnPesquisar.setText("Pesquisar");
         jbtnPesquisar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         jbtnPesquisar.addActionListener(new java.awt.event.ActionListener() {
@@ -255,7 +255,7 @@ public class TelaCadastroPaciente extends javax.swing.JInternalFrame {
                 .addGap(29, 29, 29))
         );
 
-        jbtnNovo.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\add-user.png")); // NOI18N
+        jbtnNovo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/add-user.png"))); // NOI18N
         jbtnNovo.setText("Novo");
         jbtnNovo.setToolTipText("Novo paciente");
         jbtnNovo.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -265,7 +265,7 @@ public class TelaCadastroPaciente extends javax.swing.JInternalFrame {
             }
         });
 
-        jbtnEditar.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\pencil.png")); // NOI18N
+        jbtnEditar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/pencil.png"))); // NOI18N
         jbtnEditar.setText("Editar");
         jbtnEditar.setToolTipText("Editar paciente");
         jbtnEditar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -276,7 +276,7 @@ public class TelaCadastroPaciente extends javax.swing.JInternalFrame {
             }
         });
 
-        jbtnSalvar.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\diskette.png")); // NOI18N
+        jbtnSalvar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/diskette.png"))); // NOI18N
         jbtnSalvar.setText("Salvar");
         jbtnSalvar.setToolTipText("Salvar alterações");
         jbtnSalvar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -287,7 +287,7 @@ public class TelaCadastroPaciente extends javax.swing.JInternalFrame {
             }
         });
 
-        jbtnExcluir.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\remove-user.png")); // NOI18N
+        jbtnExcluir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/remove-user.png"))); // NOI18N
         jbtnExcluir.setText("Excluir");
         jbtnExcluir.setToolTipText("Exlcuir cadastro de paciente");
         jbtnExcluir.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -298,7 +298,7 @@ public class TelaCadastroPaciente extends javax.swing.JInternalFrame {
             }
         });
 
-        jbtnCancelar.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\broom.png")); // NOI18N
+        jbtnCancelar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/broom.png"))); // NOI18N
         jbtnCancelar.setText("Limpar os campos");
         jbtnCancelar.setToolTipText("Limpar campos do cadastro");
         jbtnCancelar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -308,7 +308,7 @@ public class TelaCadastroPaciente extends javax.swing.JInternalFrame {
             }
         });
 
-        jbtnSair.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\exit.png")); // NOI18N
+        jbtnSair.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/exit.png"))); // NOI18N
         jbtnSair.setText("Sair");
         jbtnSair.setToolTipText("Sair");
         jbtnSair.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));

@@ -84,7 +84,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         jPanel1.add(UsuarioLabel);
         UsuarioLabel.setBounds(10, 320, 170, 25);
 
-        jLabel2.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\logo_fundo_azul.png")); // NOI18N
+        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/logo_fundo_azul.png"))); // NOI18N
         jPanel1.add(jLabel2);
         jLabel2.setBounds(0, 355, 180, 180);
 

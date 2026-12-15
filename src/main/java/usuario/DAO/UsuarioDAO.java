@@ -1,64 +1,43 @@
 package usuario.DAO;
 
-import conexao.ConexaoDB;
 import baseProject.Usuario;
+import conexao.ConexaoDB;
+import security.PasswordHasher;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import javax.swing.JOptionPane;
 import viewProject.TelaPrincipal;
 
-/**
- *
- * @author Cauet Damasceno
- */
 public class UsuarioDAO {
-
     public boolean existe(Usuario usuario) throws Exception {
-        String sql = "SELECT * FROM tb_usuario WHERE login=?" + "AND senha=?";
-
-        try {
-            Connection conn = ConexaoDB.obtemConexao();
-            PreparedStatement pst = conn.prepareStatement(sql);
+        String sql = "SELECT nome, senha, perfil FROM tb_usuario WHERE login = ?";
+        String nome;
+        String perfil;
+        try (Connection conn = ConexaoDB.obtemConexao();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
             pst.setString(1, usuario.getUsuario());
-            pst.setString(2, usuario.getSenha());
-
-            // Executando o comando 'SELECT' e recebendo o retorno:
-            ResultSet resultado = pst.executeQuery();
-            if (resultado.next()) {
-
-                //  a linha abaixo obtem o conteudo do campo perfil na tabela 'tb_usuario':
-                String perfil = resultado.getString(6);
-                // System.out.println(perfil);
-
-                // A estrutura abaixo faz o tratamendo do usuario:
-                if (perfil.equals("Admin")) {
-                    TelaPrincipal principal = new TelaPrincipal();
-                    principal.setVisible(true);
-
-                    TelaPrincipal.MenuCadastro.setEnabled(true);
-                    TelaPrincipal.MenuCadUsu.setEnabled(true);
-                    TelaPrincipal.MenuCadPac.setEnabled(true);
-                    TelaPrincipal.MenuRelVac.setEnabled(true);
-                    TelaPrincipal.UsuarioLabel.setText(resultado.getString(2));
-
-                } else {
-                    TelaPrincipal principal = new TelaPrincipal();
-                    TelaPrincipal.UsuarioLabel.setText(resultado.getString(2));
-                    principal.setVisible(true);
+            try (ResultSet resultado = pst.executeQuery()) {
+                if (!resultado.next() || !PasswordHasher.verify(usuario.getSenha(), resultado.getString("senha"))) {
+                    JOptionPane.showMessageDialog(null, "Usuário e/ou senha inválida!");
+                    return false;
                 }
-
-            } else {
-                JOptionPane.showMessageDialog(null, "Usuario e/ou senha inválida!");
+                nome = resultado.getString("nome");
+                perfil = resultado.getString("perfil");
+                if (resultado.next() || (!"Admin".equals(perfil) && !"Atendente".equals(perfil))) {
+                    JOptionPane.showMessageDialog(null, "Usuário e/ou senha inválida!");
+                    return false;
+                }
             }
-            // Tenta acessar os resultados:
-            return resultado.next();
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return false;
         }
-
+        TelaPrincipal principal = new TelaPrincipal();
+        boolean admin = "Admin".equals(perfil);
+        TelaPrincipal.MenuCadastro.setEnabled(admin);
+        TelaPrincipal.MenuCadUsu.setEnabled(admin);
+        TelaPrincipal.MenuCadPac.setEnabled(admin);
+        TelaPrincipal.MenuRelVac.setEnabled(admin);
+        TelaPrincipal.UsuarioLabel.setText(nome);
+        principal.setVisible(true);
+        return true;
     }
-
 }

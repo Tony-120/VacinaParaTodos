@@ -4,7 +4,7 @@ Projeto acadêmico desenvolvido na Universidade São Judas Tadeu: aplicação de
 
 ## Executar localmente
 
-Pré-requisitos: JDK 17 ou superior (CI usa Temurin 21), Maven 3.9+ e banco MySQL 8+ com as tabelas existentes `tb_usuario` e `tb_pacientes`. O repositório original não contém um esquema SQL completo: não execute sobre uma base real antes de revisar schema, permissões e realizar backup.
+Pré-requisitos: JDK 17 ou superior (CI usa Temurin 21), Maven 3.9+ e banco MySQL 8+ com as tabelas existentes `tb_usuario` e `tb_pacientes`. O esquema de desenvolvimento em `infra/dev/schema.sql` foi inferido do código legado e não é uma migração certificada de produção: não execute sobre uma base real antes de revisar schema, permissões e realizar backup.
 
 Configure estas variáveis de ambiente fora do Git:
 
@@ -36,6 +36,10 @@ java -cp target/VaccineForAll-1.0-SNAPSHOT-desktop.jar security.PasswordReset LO
 
 4. Redefina as demais contas pelo procedimento autorizado. Senhas antigas em texto puro não são aceitas pelo novo login. Em edição de conta, senha vazia mantém a senha atual.
 5. Teste login, perfis Admin/Atendente, buscas e os fluxos CRUD com dados fictícios. Não foi validado contra uma instância MySQL real. Não importe dados reais de saúde para CI.
+
+## Ambiente de desenvolvimento com Terraform
+
+O laboratório em [infra/dev](infra/dev/README.md) provisiona MySQL 8.4 LTS com Docker local, rede dedicada, porta de loopback 13306, segredos locais gerados aleatoriamente e usuário de aplicação sem privilégios de DDL. Não existem recursos de nuvem nem dados de pacientes reais. O workflow `Dev environment | Terraform` executa init, fmt, validate, plan, apply, cinco testes JDBC de integração (autenticação, dados sintéticos e privilégio mínimo) e destroy no runner.
 
 ## CI/CD e DevSecOps
 

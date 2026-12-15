@@ -1,0 +1,65 @@
+name: Dev environment | Terraform
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-dev:
+    name: Provision, integrate and destroy dev
+    # No environment credentials are needed. Forks cannot deploy to this environment.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.17.3'
+          terraform_wrapper: false
+      - name: Create ephemeral credentials
+        run: bash infra/dev/init-secrets.sh
+      - name: Terraform init
+        id: tf-init
+        run: terraform -chdir=infra/dev init -input=false
+      - name: Terraform format and validate
+        run: |
+          terraform -chdir=infra/dev fmt -check
+          terraform -chdir=infra/dev validate
+      - name: Terraform plan (local Docker only)
+        run: terraform -chdir=infra/dev plan -input=false -out=dev.tfplan
+      - name: Provision local MySQL
+        run: terraform -chdir=infra/dev apply -input=false dev.tfplan
+      - name: Test Java against provisioned database
+        shell: bash
+        run: |
+          source infra/dev/env.sh
+          echo "::add-mask::$VACINA_DB_PASSWORD"
+          mvn -B -ntp -Dvacina.integration=true -Dtest=DevDatabaseTest test
+      - name: Publish integration test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-integration-reports
+          path: target/surefire-reports/
+          if-no-files-found: warn
+      - name: Destroy temporary development environment
+        if: always() && steps.tf-init.outcome == 'success'
+        run: terraform -chdir=infra/dev destroy -auto-approve -input=false
+      - name: Remove ephemeral credential and plan files
+        if: always()
+        run: rm -rf infra/dev/.secrets infra/dev/dev.tfplan

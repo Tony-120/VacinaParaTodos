@@ -74,7 +74,7 @@ public class TelaLogin extends javax.swing.JFrame {
         getContentPane().add(StatusLabel);
         StatusLabel.setBounds(6, 240, 0, 0);
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\tela_login.png")); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/tela_login.png"))); // NOI18N
         getContentPane().add(jLabel1);
         jLabel1.setBounds(0, -30, 680, 290);
 

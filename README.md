@@ -69,6 +69,10 @@ mvn clean package
 
 Execute a classe principal `baseProject.Main` pela IDE ou configure o plugin Maven de execução no ambiente local.
 
+## Integração contínua
+
+O workflow em `.github/workflows/java-ci.yml` executa `mvn clean package` em pushes para a branch de modernização e em pull requests direcionadas à `master`. O resultado do primeiro pipeline ainda precisa ser acompanhado no GitHub.
+
 ## Segurança — pontos em evolução
 
 - Credenciais JDBC carregadas por variáveis de ambiente.
@@ -80,7 +84,7 @@ Execute a classe principal `baseProject.Main` pela IDE ou configure o plugin Mav
 ## Próximas melhorias
 
 1. Padronizar nomes de classes, métodos e atributos.
-2. Refatorar os DAOs para retornar objetos/listas em vez de expor `ResultSet`.
+2. Refatorar os DAOs de consulta para retornar objetos/listas em vez de expor `ResultSet`.
 3. Migrar datas para a API `java.time`.
 4. Implementar hash de senhas e testes de autenticação.
-5. Adicionar testes unitários e pipeline de CI.
+5. Adicionar testes automatizados de persistência com banco isolado.

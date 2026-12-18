@@ -91,7 +91,7 @@ public class TelaConsultaPaciente extends javax.swing.JInternalFrame {
             tbConsulta.getColumnModel().getColumn(6).setMaxWidth(90);
         }
 
-        btnCapturar.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\captura-de-tela.png")); // NOI18N
+        btnCapturar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/captura-de-tela.png"))); // NOI18N
         btnCapturar.setText("Capturar");
         btnCapturar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -99,7 +99,7 @@ public class TelaConsultaPaciente extends javax.swing.JInternalFrame {
             }
         });
 
-        btnSair.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\exit.png")); // NOI18N
+        btnSair.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/exit.png"))); // NOI18N
         btnSair.setText("Sair");
         btnSair.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {

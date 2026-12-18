@@ -111,7 +111,7 @@ public class TelaRelatorioVac extends javax.swing.JInternalFrame {
         jtRelatorio.setAutoscrolls(false);
         jScrollPane1.setViewportView(jtRelatorio);
 
-        btnSair.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\exit.png")); // NOI18N
+        btnSair.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/exit.png"))); // NOI18N
         btnSair.setText("Sair");
         btnSair.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -123,7 +123,7 @@ public class TelaRelatorioVac extends javax.swing.JInternalFrame {
 
         jLabel2.setText("Data Fim:");
 
-        btnPesq.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\search.png")); // NOI18N
+        btnPesq.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/search.png"))); // NOI18N
         btnPesq.setText("Pesquisar");
         btnPesq.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {

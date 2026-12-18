@@ -8,7 +8,6 @@ package viewProject;
 import conexao.ConexaoDB;
 import baseProject.Usuario;
 import usuario.DAO.UsuarioDAO;
-import java.sql.Connection;
 import javax.swing.JOptionPane;
 
 /**
@@ -17,21 +16,13 @@ import javax.swing.JOptionPane;
  */
 public class TelaLogin extends javax.swing.JFrame {
     
-    Connection conexao;
 
     /**
      * Creates new form TelaLogin
      */
     public TelaLogin() {
         initComponents();
-         // A linha abaixo serve de apoio para saber o status da conexão com o banco de dados:
-        conexao = ConexaoDB.obtemConexao();
-        System.out.println(conexao);
-        if (conexao != null) {
-            StatusLabel.setText("Conectado");
-        } else {
-            StatusLabel.setText("Não Conectado");
-        }
+         StatusLabel.setText("Informe suas credenciais para entrar.");
     }
 
     /**
@@ -107,19 +98,14 @@ public class TelaLogin extends javax.swing.JFrame {
             // Criando um objeto do tipo usuario:
             Usuario u = new Usuario();
             u.setUsuario(usuario);
+            u.setLogin(usuario);
             u.setSenha(senha);
 
             // Criando um usuarioDAO:
             UsuarioDAO uDAO = new UsuarioDAO();
             if (uDAO.existe(u)) {
-                // JOptionPane.showMessageDialog(this, "Bem vindo," + u.getUsuario() + "!");
-                // Abrir a tela:
-                TelaPrincipal principal = new TelaPrincipal();
-                principal.setVisible(true);
-               dispose();
+                dispose();
             }
-            conexao.close();
-            this.dispose();
             
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Problemas técnicos, tente mais tarde!");

@@ -12,18 +12,14 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import security.SessionContext;
 
-/**
- * Operações de persistência dos pacientes.
- *
- * As datas são mantidas no formato legado dd/MM/yyyy HH:mm:ss para
- * preservar a compatibilidade com o banco de dados existente.
- */
+/** Operações de persistência de pacientes; exigem sessão autenticada. */
 public class PacienteDAO {
-
     private static final String DATE_PATTERN = "dd/MM/yyyy HH:mm:ss";
 
     public boolean buscarPaciente(Paciente paciente) throws Exception {
+        SessionContext.requireAuthenticated();
         String sql = "SELECT * FROM tb_pacientes WHERE pac_id = ?";
         try (Connection conexao = ConexaoDB.obtemConexao();
              PreparedStatement pst = conexao.prepareStatement(sql)) {
@@ -35,20 +31,19 @@ public class PacienteDAO {
     }
 
     public int incluirPaciente(Paciente paciente) throws SQLException {
+        SessionContext.requireAuthenticated();
+        validarPaciente(paciente);
         String sql = "INSERT INTO tb_pacientes(pac_nome, pac_idade, pac_ende, pac_tel, pac_rg, pac_dtcadastro, pac_area_saude) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conexao = ConexaoDB.obtemConexao();
              PreparedStatement pst = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            pst.setString(1, paciente.getPac_nome());
+            pst.setString(1, paciente.getPac_nome().trim());
             pst.setInt(2, paciente.getPac_idade());
-            pst.setString(3, paciente.getPac_ende());
-            pst.setString(4, paciente.getPac_tel());
-            pst.setString(5, paciente.getPac_rg());
+            pst.setString(3, paciente.getPac_ende().trim());
+            pst.setString(4, paciente.getPac_tel().trim());
+            pst.setString(5, paciente.getPac_rg().trim());
             pst.setString(6, formatarData(paciente.getPac_dtcadastro()));
             pst.setInt(7, paciente.getPac_area_saude());
-
-            if (pst.executeUpdate() != 1) {
-                return 0;
-            }
+            if (pst.executeUpdate() != 1) return 0;
             try (ResultSet keys = pst.getGeneratedKeys()) {
                 return keys.next() ? keys.getInt(1) : 0;
             }
@@ -56,6 +51,8 @@ public class PacienteDAO {
     }
 
     public boolean alterarPaciente(Paciente paciente) throws Exception {
+        SessionContext.requireAuthenticated();
+        validarPaciente(paciente);
         String sql = "UPDATE tb_pacientes SET pac_nome=?, pac_idade=?, pac_ende=?, pac_tel=?, pac_rg=?, pac_area_saude=?, pac_dtvacinacao=? WHERE pac_id=?";
         try (Connection conexao = ConexaoDB.obtemConexao();
              PreparedStatement pst = conexao.prepareStatement(sql)) {
@@ -72,6 +69,7 @@ public class PacienteDAO {
     }
 
     public boolean alterarData(int id) throws SQLException {
+        SessionContext.requireAuthenticated();
         String sql = "UPDATE tb_pacientes SET pac_dtvacinacao = ? WHERE pac_id = ?";
         try (Connection conexao = ConexaoDB.obtemConexao();
              PreparedStatement pst = conexao.prepareStatement(sql)) {
@@ -82,6 +80,7 @@ public class PacienteDAO {
     }
 
     public boolean removerPaciente(int id) throws SQLException {
+        SessionContext.requireAuthenticated();
         String sql = "DELETE FROM tb_pacientes WHERE pac_id = ?";
         try (Connection conexao = ConexaoDB.obtemConexao();
              PreparedStatement pst = conexao.prepareStatement(sql)) {
@@ -91,11 +90,13 @@ public class PacienteDAO {
     }
 
     public boolean pesquisarPaciente(Paciente paciente) throws Exception {
+        SessionContext.requireAuthenticated();
         return buscarPaciente(paciente);
     }
 
     public static List<Paciente> carregarLista() {
-        List<Paciente> pacientes = new ArrayList<>();
+        SessionContext.requireAuthenticated();
+        List<Paciente> pacientes = new ArrayList<Paciente>();
         String sql = "SELECT pac_id, pac_nome, pac_tel, pac_idade, pac_ende, pac_rg, pac_dtcadastro, pac_area_saude, pac_dtvacinacao FROM tb_pacientes";
         try (Connection conexao = ConexaoDB.obtemConexao();
              PreparedStatement pst = conexao.prepareStatement(sql);
@@ -131,17 +132,22 @@ public class PacienteDAO {
         return true;
     }
 
-    private static String formatarData(Date data) {
-        if (data == null) {
-            return null;
+    private static void validarPaciente(Paciente paciente) {
+        if (paciente == null || paciente.getPac_nome() == null || paciente.getPac_nome().trim().isEmpty()
+                || paciente.getPac_ende() == null || paciente.getPac_tel() == null
+                || paciente.getPac_rg() == null || paciente.getPac_idade() < 0
+                || paciente.getPac_idade() > 125) {
+            throw new IllegalArgumentException("Dados do paciente inválidos.");
         }
+    }
+
+    private static String formatarData(Date data) {
+        if (data == null) return null;
         return new SimpleDateFormat(DATE_PATTERN).format(data);
     }
 
     private static Date parseData(String valor) throws ParseException {
-        if (valor == null || valor.trim().isEmpty()) {
-            return null;
-        }
+        if (valor == null || valor.trim().isEmpty()) return null;
         SimpleDateFormat formato = new SimpleDateFormat(DATE_PATTERN);
         formato.setLenient(false);
         return formato.parse(valor);

@@ -97,7 +97,7 @@ public class TelaLogin extends javax.swing.JFrame {
         String usuario = LoginTextField.getText() == null ? "" : LoginTextField.getText().trim();
         char[] passwordChars = SenhaPasswordField.getPassword();
         String senha = new String(passwordChars);
-        Arrays.fill(passwordChars, '\\0');
+        Arrays.fill(passwordChars, (char) 0);
         if (usuario.isEmpty() || senha.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Informe usuário e senha.");
             return;

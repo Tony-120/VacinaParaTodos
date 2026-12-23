@@ -5,11 +5,13 @@
  */
 package viewProject;
 
-import conexao.ConexaoDB;
 import baseProject.Usuario;
 import usuario.DAO.UsuarioDAO;
-import java.sql.Connection;
 import javax.swing.JOptionPane;
+import java.util.Arrays;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import security.SessionContext;
 
 /**
  *
@@ -17,21 +19,13 @@ import javax.swing.JOptionPane;
  */
 public class TelaLogin extends javax.swing.JFrame {
     
-    Connection conexao;
 
     /**
      * Creates new form TelaLogin
      */
     public TelaLogin() {
         initComponents();
-         // A linha abaixo serve de apoio para saber o status da conexão com o banco de dados:
-        conexao = ConexaoDB.obtemConexao();
-        System.out.println(conexao);
-        if (conexao != null) {
-            StatusLabel.setText("Conectado");
-        } else {
-            StatusLabel.setText("Não Conectado");
-        }
+         StatusLabel.setText("Informe suas credenciais para entrar.");
     }
 
     /**
@@ -83,7 +77,7 @@ public class TelaLogin extends javax.swing.JFrame {
         getContentPane().add(StatusLabel);
         StatusLabel.setBounds(6, 240, 0, 0);
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\Cauet Damasceno\\Documents\\NetBeansProjects\\VaccineForAll\\src\\main\\java\\imagens\\tela_login.png")); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/tela_login.png"))); // NOI18N
         getContentPane().add(jLabel1);
         jLabel1.setBounds(0, -30, 680, 290);
 
@@ -93,38 +87,43 @@ public class TelaLogin extends javax.swing.JFrame {
 
     private void SairButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SairButtonActionPerformed
         // TODO add your handling code here:
+        SessionContext.logout();
         this.dispose();
     }//GEN-LAST:event_SairButtonActionPerformed
 
     private void LoginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LoginButtonActionPerformed
         // TODO add your handling code here:
         // pegar os dados informados
-        String usuario = LoginTextField.getText();
-        String senha = String.valueOf(SenhaPasswordField.getPassword());
+        String usuario = LoginTextField.getText() == null ? "" : LoginTextField.getText().trim();
+        char[] passwordChars = SenhaPasswordField.getPassword();
+        String senha = new String(passwordChars);
+        Arrays.fill(passwordChars, (char) 0);
+        if (usuario.isEmpty() || senha.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Informe usuário e senha.");
+            return;
+        }
 
         // Preparar para conectar com o banco:
         try {
             // Criando um objeto do tipo usuario:
             Usuario u = new Usuario();
             u.setUsuario(usuario);
+            u.setLogin(usuario);
             u.setSenha(senha);
 
             // Criando um usuarioDAO:
             UsuarioDAO uDAO = new UsuarioDAO();
             if (uDAO.existe(u)) {
-                // JOptionPane.showMessageDialog(this, "Bem vindo," + u.getUsuario() + "!");
-                // Abrir a tela:
-                TelaPrincipal principal = new TelaPrincipal();
-                principal.setVisible(true);
-               dispose();
+                SenhaPasswordField.setText("");
+                dispose();
+            } else {
+                SenhaPasswordField.setText("");
+                JOptionPane.showMessageDialog(this, "Usuário ou senha inválidos.");
             }
-            conexao.close();
-            this.dispose();
-            
         } catch (Exception ex) {
+            SenhaPasswordField.setText("");
+            Logger.getLogger(TelaLogin.class.getName()).log(Level.SEVERE, "Falha técnica no processo de autenticação.", ex);
             JOptionPane.showMessageDialog(this, "Problemas técnicos, tente mais tarde!");
-            ex.printStackTrace();
-
         }
     }//GEN-LAST:event_LoginButtonActionPerformed
 

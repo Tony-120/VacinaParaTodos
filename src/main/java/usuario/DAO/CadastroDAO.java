@@ -1,123 +1,102 @@
 package usuario.DAO;
 
-// Importações de pacotes fora do 'baseDAO': 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import baseProject.Cadastro;
 import conexao.ConexaoDB;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import javax.swing.JOptionPane;
+import java.sql.Statement;
+import security.PasswordHasher;
+import security.SessionContext;
 
-/**
- *
- * @author Cauet Damasceno
- */
+/** Persistência de usuários. Senhas nunca são retornadas em consultas. */
 public class CadastroDAO {
-
-    Cadastro cadastro = new Cadastro();
-
-    // Função para fazer busca de usuários por 'iduser'
     public boolean buscarCadastro(Cadastro cadastro) throws SQLException {
-
-        int cod = cadastro.getIduser();
-        String sql = "select * from tb_usuario where iduser = ?";
-
+        SessionContext.requireAdmin();
+        String sql = "SELECT iduser, nome, fone, login, perfil FROM tb_usuario WHERE iduser = ?";
         try (Connection conexao = ConexaoDB.obtemConexao();
-                PreparedStatement pst = conexao.prepareStatement(sql);) {
-            pst.setInt(1, cod);
-            ResultSet rs = pst.executeQuery();
-
-            if (rs.next()) {
+             PreparedStatement pst = conexao.prepareStatement(sql)) {
+            pst.setInt(1, cadastro.getIduser());
+            try (ResultSet rs = pst.executeQuery()) {
+                if (!rs.next()) return false;
                 cadastro.setNome(rs.getString("nome"));
                 cadastro.setFone(rs.getString("fone"));
                 cadastro.setLogin(rs.getString("login"));
-                cadastro.setSenha(rs.getString("senha"));
                 cadastro.setPerfil(rs.getString("perfil"));
-                
-               
+                cadastro.setSenha("");
+                return true;
             }
         }
-        return true;
     }
-    // Fim da função para busca de usuários.
 
-    // Funcão de adicionar novos cadastros. 'Está funcional'.
-    public int incluirCadastro(Cadastro cadastro) throws Exception {
-        int registros;
-        try (PreparedStatement pst = ConexaoDB.obtemConexao().prepareStatement("INSERT INTO tb_usuario(nome,fone,login,senha,perfil) VALUES (?,?,?,?,?)")) {
-
-            pst.setString(1, cadastro.getNome());
-            pst.setString(2, cadastro.getFone());
-            pst.setString(3, cadastro.getLogin());
-            pst.setString(4, cadastro.getSenha());
-            pst.setString(5, cadastro.getPerfil());            
-            registros = pst.executeUpdate();
+    public int incluirCadastro(Cadastro cadastro) throws SQLException {
+        SessionContext.requireAdmin();
+        if (cadastro == null || cadastro.getSenha() == null
+                || cadastro.getSenha().length() < 12 || cadastro.getSenha().length() > 72) {
+            throw new IllegalArgumentException("A senha deve conter entre 12 e 72 caracteres.");
         }
-        PreparedStatement pstAux = ConexaoDB.obtemConexao().prepareStatement("SELECT MAX(iduser)FROM tb_usuario");
-        ResultSet rs = pstAux.executeQuery();
-        int codigo = 0;
-        if ((registros ==1)&&(rs != null)) {
-            rs.next();
-            codigo = rs.getInt(1);
-            return codigo;
-        } else {
-            return codigo;
+        validarPerfil(cadastro.getPerfil());
+        String sql = "INSERT INTO tb_usuario(nome, fone, login, senha, perfil) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conexao = ConexaoDB.obtemConexao();
+             PreparedStatement pst = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            pst.setString(1, cadastro.getNome().trim());
+            pst.setString(2, cadastro.getFone() == null ? "" : cadastro.getFone().trim());
+            pst.setString(3, cadastro.getLogin().trim());
+            pst.setString(4, PasswordHasher.hash(cadastro.getSenha()));
+            pst.setString(5, cadastro.getPerfil().trim());
+            if (pst.executeUpdate() != 1) return 0;
+            try (ResultSet keys = pst.getGeneratedKeys()) {
+                return keys.next() ? keys.getInt(1) : 0;
+            }
         }
     }
-    // Fim da função de adicionar novos cadastros
 
     public boolean alterarCadastro(Cadastro cadastro) throws SQLException {
-
-        int registros;
-        String sql = "UPDATE tb_usuario SET nome=?, fone=?, login=?, senha=?, perfil=? where iduser=?";
-
-        try (Connection conexao = ConexaoDB.obtemConexao(); PreparedStatement pst = conexao.prepareStatement(sql)) {
-            pst.setString(1, cadastro.getNome().toUpperCase().trim());
-            pst.setString(2, cadastro.getFone().trim());
-            pst.setString(3, cadastro.getLogin().trim());
-            pst.setString(4, cadastro.getSenha().trim());
-            pst.setString(5, cadastro.getPerfil().trim());
-            pst.setInt(6, cadastro.getIduser());
-            registros = pst.executeUpdate();
-            pst.close();
+        SessionContext.requireAdmin();
+        validarPerfil(cadastro.getPerfil());
+        boolean changePassword = cadastro.getSenha() != null && !cadastro.getSenha().trim().isEmpty();
+        if (changePassword && (cadastro.getSenha().length() < 12 || cadastro.getSenha().length() > 72)) {
+            throw new IllegalArgumentException("A senha deve conter entre 12 e 72 caracteres.");
         }
-        if (registros == 1) {
-            return true;
-        } else {
-            return false;
+
+        String sql = changePassword
+                ? "UPDATE tb_usuario SET nome=?, fone=?, login=?, senha=?, perfil=? WHERE iduser=?"
+                : "UPDATE tb_usuario SET nome=?, fone=?, login=?, perfil=? WHERE iduser=?";
+        try (Connection conexao = ConexaoDB.obtemConexao();
+             PreparedStatement pst = conexao.prepareStatement(sql)) {
+            pst.setString(1, cadastro.getNome().trim());
+            pst.setString(2, cadastro.getFone() == null ? "" : cadastro.getFone().trim());
+            pst.setString(3, cadastro.getLogin().trim());
+            if (changePassword) {
+                pst.setString(4, PasswordHasher.hash(cadastro.getSenha()));
+                pst.setString(5, cadastro.getPerfil().trim());
+                pst.setInt(6, cadastro.getIduser());
+            } else {
+                pst.setString(4, cadastro.getPerfil().trim());
+                pst.setInt(5, cadastro.getIduser());
+            }
+            return pst.executeUpdate() == 1;
         }
     }
 
-    // Função para deletar usuário do db.
-    public boolean removerCadastro(int cadastro) throws SQLException {
-        int registros;
+    public boolean removerCadastro(int id) throws SQLException {
+        SessionContext.requireAdmin();
         String sql = "DELETE FROM tb_usuario WHERE iduser = ?";
         try (Connection conexao = ConexaoDB.obtemConexao();
-                PreparedStatement pst = conexao.prepareStatement(sql);) {
-            pst.setInt(1, cadastro);
-            registros = pst.executeUpdate();
+             PreparedStatement pst = conexao.prepareStatement(sql)) {
+            pst.setInt(1, id);
+            return pst.executeUpdate() == 1;
         }
-        if (registros == 1) {
-            return true;
-        } else {
-            return false;
-        }
-    } // Fim da função para deletar usuário do db.
+    }
 
-    public boolean pesquisarCadastro(Cadastro cadastro) throws Exception {
-        int cod = cadastro.getIduser();
-        ConexaoDB conexao = new ConexaoDB();
-        PreparedStatement pst = conexao.obtemConexao().prepareStatement("SELECT * FROM tb_usuario WHERE iduser = ?");
-        pst.setInt(1, cod);
-        ResultSet rs = pst.executeQuery();
-        if (rs.next()) {
-            cadastro.setNome(rs.getString("nome"));
-            cadastro.setFone(rs.getString("fone"));
-            cadastro.setLogin(rs.getString("login"));
-            cadastro.setSenha(rs.getString("senha"));
-            cadastro.setPerfil(rs.getString("perfil"));
+    public boolean pesquisarCadastro(Cadastro cadastro) throws SQLException {
+        return buscarCadastro(cadastro);
+    }
+
+    private void validarPerfil(String perfil) {
+        if (!"Admin".equalsIgnoreCase(perfil) && !"Atendente".equalsIgnoreCase(perfil)) {
+            throw new IllegalArgumentException("Perfil de usuário inválido.");
         }
-        return true;
     }
 }

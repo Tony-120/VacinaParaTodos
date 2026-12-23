@@ -1,64 +1,79 @@
 package usuario.DAO;
 
-import conexao.ConexaoDB;
 import baseProject.Usuario;
+import conexao.ConexaoDB;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import javax.swing.JOptionPane;
+import security.PasswordHasher;
+import security.SessionContext;
 import viewProject.TelaPrincipal;
 
-/**
- *
- * @author Cauet Damasceno
- */
+/** Autenticação com migração transparente de senhas legadas em texto puro. */
 public class UsuarioDAO {
-
     public boolean existe(Usuario usuario) throws Exception {
-        String sql = "SELECT * FROM tb_usuario WHERE login=?" + "AND senha=?";
-
-        try {
-            Connection conn = ConexaoDB.obtemConexao();
-            PreparedStatement pst = conn.prepareStatement(sql);
-            pst.setString(1, usuario.getUsuario());
-            pst.setString(2, usuario.getSenha());
-
-            // Executando o comando 'SELECT' e recebendo o retorno:
-            ResultSet resultado = pst.executeQuery();
-            if (resultado.next()) {
-
-                //  a linha abaixo obtem o conteudo do campo perfil na tabela 'tb_usuario':
-                String perfil = resultado.getString(6);
-                // System.out.println(perfil);
-
-                // A estrutura abaixo faz o tratamendo do usuario:
-                if (perfil.equals("Admin")) {
-                    TelaPrincipal principal = new TelaPrincipal();
-                    principal.setVisible(true);
-
-                    TelaPrincipal.MenuCadastro.setEnabled(true);
-                    TelaPrincipal.MenuCadUsu.setEnabled(true);
-                    TelaPrincipal.MenuCadPac.setEnabled(true);
-                    TelaPrincipal.MenuRelVac.setEnabled(true);
-                    TelaPrincipal.UsuarioLabel.setText(resultado.getString(2));
-
-                } else {
-                    TelaPrincipal principal = new TelaPrincipal();
-                    TelaPrincipal.UsuarioLabel.setText(resultado.getString(2));
-                    principal.setVisible(true);
-                }
-
-            } else {
-                JOptionPane.showMessageDialog(null, "Usuario e/ou senha inválida!");
-            }
-            // Tenta acessar os resultados:
-            return resultado.next();
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
+        if (usuario == null || usuario.getLogin() == null || usuario.getSenha() == null) {
             return false;
         }
 
+        String sql = "SELECT nome, perfil, senha FROM tb_usuario WHERE login = ?";
+        try (Connection connection = ConexaoDB.obtemConexao();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, usuario.getLogin().trim());
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return false;
+                }
+
+                String stored = result.getString("senha");
+                String supplied = usuario.getSenha();
+                boolean valid;
+                if (stored != null && stored.startsWith("$2")) {
+                    valid = PasswordHasher.verify(supplied, stored);
+                } else {
+                    valid = stored != null && MessageDigest.isEqual(
+                            stored.getBytes(StandardCharsets.UTF_8),
+                            supplied.getBytes(StandardCharsets.UTF_8));
+                    if (valid) {
+                        migrateLegacyPassword(connection, usuario.getLogin().trim(), stored, supplied);
+                    }
+                }
+
+                if (!valid) {
+                    return false;
+                }
+
+                String profile = result.getString("perfil");
+                String name = result.getString("nome");
+                SessionContext.login(usuario.getLogin().trim(), name, profile);
+                abrirTelaPrincipal(name, "Admin".equalsIgnoreCase(profile));
+                return true;
+            }
+        }
     }
 
+    private void migrateLegacyPassword(Connection connection, String login,
+            String oldPassword, String suppliedPassword) throws Exception {
+        String sql = "UPDATE tb_usuario SET senha = ? WHERE login = ? AND senha = ?";
+        try (PreparedStatement update = connection.prepareStatement(sql)) {
+            update.setString(1, PasswordHasher.hash(suppliedPassword));
+            update.setString(2, login);
+            update.setString(3, oldPassword);
+            update.executeUpdate();
+        }
+    }
+
+    private void abrirTelaPrincipal(String nomeUsuario, boolean administrador) {
+        TelaPrincipal principal = new TelaPrincipal();
+        TelaPrincipal.UsuarioLabel.setText(nomeUsuario);
+        if (administrador) {
+            TelaPrincipal.MenuCadastro.setEnabled(true);
+            TelaPrincipal.MenuCadUsu.setEnabled(true);
+            TelaPrincipal.MenuCadPac.setEnabled(true);
+            TelaPrincipal.MenuRelVac.setEnabled(true);
+        }
+        principal.setVisible(true);
+    }
 }

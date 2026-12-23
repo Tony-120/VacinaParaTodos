@@ -80,7 +80,7 @@ public class PacienteDAO {
     }
 
     public boolean removerPaciente(int id) throws SQLException {
-        SessionContext.requireAuthenticated();
+        SessionContext.requireAdmin();
         String sql = "DELETE FROM tb_pacientes WHERE pac_id = ?";
         try (Connection conexao = ConexaoDB.obtemConexao();
              PreparedStatement pst = conexao.prepareStatement(sql)) {

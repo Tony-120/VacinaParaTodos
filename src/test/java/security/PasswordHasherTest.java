@@ -13,8 +13,15 @@ public class PasswordHasherTest {
         assertFalse(PasswordHasher.verify("wrong-password", hash));
     }
 
+    @Test
+    public void canHashLegacyPasswordDuringMigration() {
+        String legacyPassword = "oldpass";
+        String hash = PasswordHasher.hash(legacyPassword);
+        assertTrue(PasswordHasher.verify(legacyPassword, hash));
+    }
+
     @Test(expected = IllegalArgumentException.class)
-    public void rejectsShortPasswords() {
-        PasswordHasher.hash("short");
+    public void rejectsEmptyPasswordForHashing() {
+        PasswordHasher.hash("");
     }
 }

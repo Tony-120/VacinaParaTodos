@@ -8,8 +8,14 @@ public final class PasswordHasher {
 
     private PasswordHasher() { }
 
+    /**
+     * Hash usado também na migração de credenciais legadas.
+     * A política de senha nova (12 a 72 caracteres) é aplicada na camada de cadastro.
+     */
     public static String hash(String password) {
-        validate(password);
+        if (password == null || password.isEmpty() || password.length() > 72) {
+            throw new IllegalArgumentException("A senha precisa ter entre 1 e 72 caracteres para hashing BCrypt.");
+        }
         return BCrypt.hashpw(password, BCrypt.gensalt(WORK_FACTOR));
     }
 
@@ -21,12 +27,6 @@ public final class PasswordHasher {
             return BCrypt.checkpw(password, storedHash);
         } catch (IllegalArgumentException ex) {
             return false;
-        }
-    }
-
-    private static void validate(String password) {
-        if (password == null || password.length() < 12 || password.length() > 72) {
-            throw new IllegalArgumentException("A senha deve conter entre 12 e 72 caracteres.");
         }
     }
 }

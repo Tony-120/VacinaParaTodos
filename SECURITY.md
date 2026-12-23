@@ -3,11 +3,11 @@
 ## Implemented in this branch
 - JDBC credentials are required through environment variables; no default database account/password is embedded.
 - TLS verification is enabled by default with `DB_SSL_MODE=VERIFY_IDENTITY`.
-- New passwords are stored with BCrypt (work factor 12).
-- Existing plaintext passwords are upgraded to BCrypt after a successful login.
+- New passwords are stored with BCrypt (work factor 12); new registrations and password changes require 12–72 characters.
+- Existing plaintext passwords are upgraded to BCrypt after a successful login, including legacy passwords shorter than the new policy. Users should be prompted to replace weak legacy passwords in a future reset workflow.
 - User queries no longer select or display password hashes.
 - User-management DAO operations require an authenticated Admin session.
-- Patient DAO operations require an authenticated session (see the follow-up server-side authorization limitation below).
+- Patient DAO operations require an authenticated session.
 - JDBC statements use prepared parameters and try-with-resources in the reviewed DAO paths.
 
 ## Required operator actions

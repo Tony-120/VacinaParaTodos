@@ -5,10 +5,13 @@
  */
 package viewProject;
 
-import conexao.ConexaoDB;
 import baseProject.Usuario;
 import usuario.DAO.UsuarioDAO;
 import javax.swing.JOptionPane;
+import java.util.Arrays;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import security.SessionContext;
 
 /**
  *
@@ -84,14 +87,21 @@ public class TelaLogin extends javax.swing.JFrame {
 
     private void SairButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SairButtonActionPerformed
         // TODO add your handling code here:
+        SessionContext.logout();
         this.dispose();
     }//GEN-LAST:event_SairButtonActionPerformed
 
     private void LoginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LoginButtonActionPerformed
         // TODO add your handling code here:
         // pegar os dados informados
-        String usuario = LoginTextField.getText();
-        String senha = String.valueOf(SenhaPasswordField.getPassword());
+        String usuario = LoginTextField.getText() == null ? "" : LoginTextField.getText().trim();
+        char[] passwordChars = SenhaPasswordField.getPassword();
+        String senha = new String(passwordChars);
+        Arrays.fill(passwordChars, '\\0');
+        if (usuario.isEmpty() || senha.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Informe usuário e senha.");
+            return;
+        }
 
         // Preparar para conectar com o banco:
         try {
@@ -104,13 +114,16 @@ public class TelaLogin extends javax.swing.JFrame {
             // Criando um usuarioDAO:
             UsuarioDAO uDAO = new UsuarioDAO();
             if (uDAO.existe(u)) {
+                SenhaPasswordField.setText("");
                 dispose();
+            } else {
+                SenhaPasswordField.setText("");
+                JOptionPane.showMessageDialog(this, "Usuário ou senha inválidos.");
             }
-            
         } catch (Exception ex) {
+            SenhaPasswordField.setText("");
+            Logger.getLogger(TelaLogin.class.getName()).log(Level.SEVERE, "Falha técnica no processo de autenticação.", ex);
             JOptionPane.showMessageDialog(this, "Problemas técnicos, tente mais tarde!");
-            ex.printStackTrace();
-
         }
     }//GEN-LAST:event_LoginButtonActionPerformed
 
